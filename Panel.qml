@@ -49,6 +49,13 @@ Panel {
       && blob.indexOf("g6") !== -1
   }
 
+  // Device adapters return a normalized output mode. Add future Sound Blaster
+  // models here only after their state source and real hardware are tested.
+  function soundBlasterOutputMode(node) {
+    if (isSoundBlasterG6(node)) return g6Headphones ? "headphones" : "speakers"
+    return ""
+  }
+
   readonly property var candidateSinks: {
     var list = []
     for (var i = 0; i < nodes.length; i++) {
@@ -431,7 +438,7 @@ Panel {
     // Match the old Waybar pulseaudio glyph set. The Material Design speaker
     // icons render visually smaller in JetBrainsMono Nerd Font.
     if (!sink || !sink.audio) return ""
-    if (isSoundBlasterG6(sink) && g6Headphones) return "󰋋"
+    if (soundBlasterOutputMode(sink) === "headphones") return "󰋋"
     if (isHeadphones(sink)) return "󰋋"
     if (outputMuted) return ""
     var v = volume === undefined ? outputVolume : volume

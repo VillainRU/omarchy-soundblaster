@@ -1,20 +1,37 @@
-# Sound BlasterX G6 Audio for Omarchy
+# Sound Blaster for Omarchy
 
-An Omarchy Shell audio widget for Creative Sound BlasterX G6 owners. It keeps
-the built-in Omarchy Audio panel and changes its bar and panel icon to match the
-G6's actual output mode:
+A community-oriented Omarchy Shell audio widget for Creative Sound Blaster
+devices. It keeps the built-in Omarchy Audio panel and adds model-specific
+output detection so the bar and panel can show the real hardware output:
 
 - Speakers use the normal volume-dependent speaker icon.
 - Headphones use the matching Nerd Font headphones icon.
 
-PipeWire exposes both physical G6 outputs as the same sink, so the stock audio
-widget cannot distinguish them by device name. This plugin watches the state
-persisted by `soundblaster-x-g6-cli` instead.
+Support is implemented and verified per device model. The project is intended
+to accept contributions for additional Sound Blaster hardware, but the current
+release has only been implemented and tested on a physical Sound BlasterX G6.
+
+## Device support
+
+| Device | Status | State backend | Verified behavior |
+| --- | --- | --- | --- |
+| Creative Sound BlasterX G6 | Supported and hardware-tested | [`soundblaster-x-g6-cli`](https://github.com/nils-skowasch/soundblaster-x-g6-gui) persisted state | Speakers and headphones switching through the CLI |
+
+Models not listed in this table are not currently claimed as supported or
+tested. Contributions for other Sound Blaster devices are welcome; see
+[`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Requirements
 
 - Omarchy with the Quickshell-based Omarchy Shell plugin system.
-- A Creative Sound BlasterX G6 connected over USB.
+- A supported Creative Sound Blaster device from the table above.
+- The userspace control tool and device permissions required by that model's
+  state backend.
+
+### Sound BlasterX G6
+
+G6 support requires:
+
 - [`soundblaster-x-g6-gui`](https://github.com/nils-skowasch/soundblaster-x-g6-gui),
   which installs `soundblaster-x-g6-cli`.
 - USB HID access configured as described in the upstream G6 project's udev
@@ -37,7 +54,7 @@ firmware compatibility and hardware-risk disclaimer apply.
 Review the repository, then add the plugin:
 
 ```bash
-omarchy plugin add https://github.com/VillainRU/omarchy-soundblaster-g6.git
+omarchy plugin add https://github.com/VillainRU/omarchy-soundblaster.git
 ```
 
 Accept the prompt to enable the plugin during installation. It replaces the
@@ -46,13 +63,13 @@ built-in `omarchy.audio` widget while enabled.
 For an unattended install from a repository you already trust:
 
 ```bash
-omarchy plugin add https://github.com/VillainRU/omarchy-soundblaster-g6.git --enable --yes
+omarchy plugin add https://github.com/VillainRU/omarchy-soundblaster.git --enable --yes
 ```
 
-## Add the output toggle keybinding
+## Add the G6 output toggle keybinding
 
-The plugin does not mutate Hyprland configuration automatically. The following
-copy-paste command checks that `SUPER+SHIFT+H` is free, backs up
+The plugin does not mutate Hyprland configuration automatically. For the G6,
+the following copy-paste command checks that `SUPER+SHIFT+H` is free, backs up
 `~/.config/hypr/bindings.lua`, adds the binding, reloads Hyprland, and reports
 configuration errors:
 
@@ -83,9 +100,10 @@ The equivalent line for manual editing is:
 o.bind("SUPER + SHIFT + H", "Sound Blaster output", "soundblaster-x-g6-cli --toggle-output")
 ```
 
-## How it works
+## How G6 support works
 
-The widget watches:
+PipeWire exposes both physical G6 outputs as the same sink, so the stock audio
+widget cannot distinguish them by device name. The G6 adapter watches:
 
 ```text
 ~/.soundblaster-x-g6/g6.json
@@ -101,7 +119,7 @@ files. The optional user-owned keybinding executes
 `soundblaster-x-g6-cli --toggle-output`, which communicates with the G6 over
 USB HID and updates the state file after a successful switch.
 
-## Limitation
+### G6 limitation
 
 The physical output button on the G6 does not update the CLI state file. The
 icon is guaranteed to stay synchronized when switching with the documented CLI
@@ -111,12 +129,20 @@ command or keybinding. Switching with another tool that does not update
 If the state file is missing or invalid, the widget safely falls back to the
 speaker icon.
 
+## Contributing device support
+
+Pull requests for additional Sound Blaster models are welcome. Each device
+adapter must identify the exact hardware model, document its state backend,
+avoid claiming support before real-device testing, and update the device table
+above. Full requirements and validation steps are in
+[`CONTRIBUTING.md`](CONTRIBUTING.md).
+
 ## Update
 
 Review and apply the next fast-forward update:
 
 ```bash
-omarchy plugin update villainru.soundblaster-g6-audio
+omarchy plugin update villainru.soundblaster
 ```
 
 Or update all Git-managed plugins:
@@ -128,7 +154,7 @@ omarchy plugin update --all
 ## Remove
 
 ```bash
-omarchy plugin remove villainru.soundblaster-g6-audio
+omarchy plugin remove villainru.soundblaster
 ```
 
 Removing the plugin restores the built-in `omarchy.audio` widget when the
@@ -138,15 +164,14 @@ custom widget was enabled.
 
 ```bash
 omarchy plugin validate .
-qmllint -I "$OMARCHY_PATH/shell" Panel.qml
+/usr/lib/qt6/bin/qmllint -I "$OMARCHY_PATH/shell" Panel.qml
 ```
 
 ## Security
 
 Omarchy plugins run unsandboxed inside `omarchy-shell` when enabled. Review the
-source before installing it. This plugin only reads the local G6 state file;
-the separately installed G6 CLI and its USB HID behavior are governed by the
-upstream G6 project.
+source before installing it. Device backends and their hardware access remain
+governed by their respective upstream projects.
 
 ## Attribution and license
 
