@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "villainru.soundblaster-g6-audio",
+  "name": "Sound BlasterX G6 Audio",
+  "version": "1.0.0",
+  "author": "VillainRU",
+  "description": "Show the real Sound BlasterX G6 speakers or headphones output mode in the Omarchy audio widget.",
+  "license": "MIT",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "Sound BlasterX G6 Audio",
+    "description": "Omarchy Audio with G6 speakers/headphones mode detection.",
+    "category": "Audio",
+    "allowMultiple": false
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.audio"
+  }
+}
